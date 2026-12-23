@@ -42,7 +42,7 @@ from collections import deque
 from datetime import datetime
 
 APP = "Lowtide"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 REPO = "phsrp/lowtide-fps"
 FROZEN = getattr(sys, "frozen", False)
 HERE = os.path.dirname(sys.executable if FROZEN else os.path.abspath(__file__))
@@ -65,6 +65,7 @@ EXCLUDE = ["dwm.exe", "explorer.exe", "python.exe", "pythonw.exe", "Lowtide.exe"
            "Lively.exe", "Lively.PlayerWebView2.exe", "Lively.PlayerMpv.exe"]
 
 DEFAULTS = {
+    "visible": True,            # hidden with the hotkey / tray stays hidden after a restart
     "view": "full",             # full / compact
     "corner": "top-left",       # top-left / top-right / bottom-left / bottom-right / custom
     "pos": None,                # [x, y] when corner is "custom" (dragged while unlocked)
@@ -880,13 +881,15 @@ class Overlay:
         self.cap = capture
         self.sensors = sensors
         self.s = settings
-        self.visible = True
+        self.visible = self.s["visible"]
         self.root = root
         self.dpi = root.winfo_fpixels("1i") / 96.0
         root.overrideredirect(True)
         root.attributes("-topmost", True)
         root.attributes("-transparentcolor", KEY)
         root.configure(bg=KEY)
+        if not self.visible:
+            root.attributes("-alpha", 0)  # no flash before it's withdrawn below
         self.c = tk.Canvas(root, bg=KEY, highlightthickness=0)
         self.c.pack(fill="both", expand=True)
         root.update_idletasks()
@@ -904,6 +907,8 @@ class Overlay:
         self.c.bind("<ButtonPress-1>", self._drag_start)
         self.c.bind("<B1-Motion>", self._drag_move)
         self.c.bind("<ButtonRelease-1>", self._drag_end)
+        if not self.visible:
+            root.withdraw()
         self.apply_settings()
 
     # -- unlock / drag. Unlocked only drops click-through; the window still never takes
@@ -1017,6 +1022,8 @@ class Overlay:
             self.root.deiconify()
         else:
             self.root.withdraw()
+        self.s["visible"] = self.visible
+        save_settings(self.s)
 
     def reset(self):
         with self.cap.lock:
@@ -1462,7 +1469,7 @@ class SettingsPanel:
         def set_startup_(v):
             state["on"] = set_startup(v)
         switch(c, "Start with Windows", lambda: state["on"], set_startup_)
-        tk.Label(c, text="Starts hidden in the tray, no admin prompt.", font=(FONT, 9),
+        tk.Label(c, text="No admin prompt. If you hid the overlay, it stays hidden.", font=(FONT, 9),
                  fg=MUTED, bg=SURFACE).pack(anchor="w", pady=(2, 0))
 
         c = card(right, "download", "Updates")

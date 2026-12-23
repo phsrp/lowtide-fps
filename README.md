@@ -58,7 +58,7 @@ A minimal FPS overlay for Windows with 1% and 0.1% lows, CPU and GPU temps, and 
   | Ctrl+Alt+V | Show / hide the overlay |
   | Ctrl+Alt+Q | Quit |
 
-- **Start with Windows** without an admin prompt every time.
+- **Start with Windows** without an admin prompt every time. If you hid the overlay, it stays hidden after a restart.
 - **Updates itself:** it checks for a new version when it starts and asks before installing it.
 - **Session log:** when a game closes, its average and lows are saved to `%APPDATA%\Lowtide\logs\sessions.log`.
 - **Themes:** Rosé Pine Dawn (light) and Rosé Pine (dark) built in, or make your own in the Theme tab and change any of its 13 colours.
